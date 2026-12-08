@@ -4,6 +4,11 @@
 [![Tests](https://github.com/ak111pro/ha-govee-ble-h6058/actions/workflows/tests.yml/badge.svg)](https://github.com/ak111pro/ha-govee-ble-h6058/actions/workflows/tests.yml)
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
 
+> [!IMPORTANT]
+> **This is a fork.** It adds brightness and colour readback to the integration - the same
+> change is offered upstream in [PR #4](https://github.com/ak111pro/ha-govee-ble-h6058/pull/4).
+> Once merged and released upstream, sync this fork and this note becomes obsolete.
+
 > [!NOTE]
 > **AI-generated.** This integration was written by an AI assistant (Claude, by Anthropic) for
 > its owner [@ak111pro](https://github.com/ak111pro). It has been in daily use with a Govee
@@ -23,6 +28,9 @@ command.
 - Set up in the UI: **Bluetooth discovery**, a list of discovered lamps, or a **manual MAC
   address**; one config entry (and device) per lamp, several lamps supported
 - **Light** with on/off, brightness, **RGB colour** and **colour temperature** (2200-6500 K)
+- Brightness and colour are **read back from the lamp** (a read-only brightness and colour
+  query every ~9 s alongside the keep-alive), so Home Assistant always shows the real slider
+  and colour values, even after a restart and after changes made with the lamp's own button
 - **Persistent BLE link** with a keep-alive every 3 s and automatic reconnect with back-off
   (the H6058 closes an idle connection after about 8-11 s)
 - The light **follows the lamp's real power state** (physical button, after a restart); after
@@ -101,8 +109,11 @@ on the device page and Home Assistant offers to rename the entity ids as well.
 | Charging | binary sensor (diagnostic) | H6058 only. Matches the Govee app's charging icon |
 | Plugged in | binary sensor (diagnostic) | H6058 only. External power connected; plugged in and not charging means full |
 
-Brightness and colour are not read back from the lamp: after a restart, or when they are
-changed with the button or the app, Home Assistant shows the last values it set.
+Brightness and colour **are read back** from the lamp: a brightness (0xAA 0x04) and colour
+(0xAA 0x05) query goes out every ~9 s alongside the power keep-alive, so Home Assistant
+always shows the lamp's real values, even after a restart and after changes made with the
+lamp's own button. Values HA commanded are shown immediately and held briefly, so an
+in-flight reply cannot flip them back.
 
 ## Limitations
 
